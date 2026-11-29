@@ -286,15 +286,7 @@ where $B_+(r) = v(r) C(r)/2$ is the contribution from true positives and $B_-(r)
 \label{fig:Bplot2}
 \end{figure}
 
-The first of these terms is closely related to the F1-score. Figure \ref{fig:Bplot2} shows that $B_+(r)$ (yellow line) reaches its maximum close to the threshold at which the F1-score (red line) is maximised. To see why, we write $F_1(r) = 2 P v(r) / (P v(r) + N u(r) + P)$ and $B_+(r) = P v(r)^2 / (2(P v(r) + N u(r)))$, and differentiate each with respect to $r$, using $v'(r) = -f_P(r)$ and $u'(r) = -f_N(r)$. The F1-score is maximised where
-\begin{equation}
-\eta(r) = \frac{F_1(r)}{2}, \mbox{ where } \eta(r) = \frac{P f_P(r)}{P f_P(r) + N f_N(r)}  \label{eq:F1max}
-\end{equation}
-is the probability that a member with score exactly $r$ is in the positive class \cite{lipton2014optimal}, while $B_+(r)$ is maximised where
-\begin{equation}
-\eta(r) = \frac{C(r)}{2} . \label{eq:Bpmax}
-\end{equation}
-The two conditions are the same, except that precision replaces the F1-score. Since the F1-score lies between precision and recall, they coincide exactly at a threshold at which precision equals recall, and lie close to each other when precision and recall are similar there. Moreover, the F1-score is flat near its maximum, so the F1-score at the threshold which maximises $B_+(r)$ is close to its maximal value even when the two thresholds differ. On the benchmark data sets (table \ref{tab:benchmarks}), it is within 0.005 of the maximal F1-score in all four cases.
+The first of these terms is closely related to the F1-score. Figure \ref{fig:Bplot2} shows that $B_+(r)$ (yellow line) reaches its maximum close to the threshold at which the F1-score (red line) is maximised. To see why, we differentiate both with respect to $r$ (see Appendix). The two maxima satisfy the same condition, except that the F1-score appears in one where precision appears in the other \cite{lipton2014optimal}. Since the F1-score lies between precision and recall, the two maxima therefore coincide at a threshold at which precision equals recall, and lie close to each other when precision and recall are similar there. Moreover, the F1-score is flat near its maximum, so the F1-score at the threshold which maximises $B_+(r)$ is close to its maximal value even when the two thresholds differ. On the benchmark data sets (table \ref{tab:benchmarks}), it is within 0.005 of the maximal F1-score in all four cases.
 
 This allows us to put the F1-score into words. The product $v(r) C(r) = 2 B_+(r)$ is the probability that, if we pick one image that really contains a cat and one image labelled as a cat, the image containing the cat is labelled as a cat and the labelled image does contain a cat: both picks are hits. Maximising the F1-score approximately maximises this probability. In words, then, {\it the F1-score chooses, approximately, the threshold at which a randomly chosen real cat and a randomly chosen labelled image are most likely both to be hits}. This, we suggest, is part of why the F1-score works as well as it does in practice. Our interpretation differs from that of Hand, Christen and Kirielle \cite{hand2021f}, who transform the F1-score into $F^* = F_1/(2-F_1)$, the proportion of members that are either labelled positive or in the positive class which are both. Their interpretation applies to the value of the F1-score at any threshold. Ours applies to the threshold at which the F1-score is maximised, and explains why that threshold is a reasonable choice.
 
@@ -309,7 +301,7 @@ where $C=C(r_b)$ and $\alpha=\alpha(r_b)$. So, at the indistinguishability thres
 F_1(r_b) = \frac{2C}{1 + C^2 + 2\alpha C (1-C)} .  \label{eq:F1atrb}
 \end{equation}
 
-Equation \ref{eq:vrb} also shows how far below the break-even point the indistinguishability threshold lies, and hence where the F1-score and PIT diverge. The ratio of recall to precision at $r_b$ is $1/(C(C + 2\alpha(1-C)))$, which grows as precision falls. The threshold which maximises the F1-score, in contrast, tends to lie nearer the break-even point, where the conditions \ref{eq:F1max} and \ref{eq:Bpmax} coincide. In the examples in figure \ref{fig:Bplot2} the two thresholds are close, but this is not true in general: they diverge most when precision is low.
+Equation \ref{eq:vrb} also shows how far below the break-even point the indistinguishability threshold lies, and hence where the F1-score and PIT diverge. The ratio of recall to precision at $r_b$ is $1/(C(C + 2\alpha(1-C)))$, which grows as precision falls. The threshold which maximises the F1-score, in contrast, tends to lie nearer the break-even point, where it coincides with the maximum of $B_+(r)$. In the examples in figure \ref{fig:Bplot2} the two thresholds are close, but this is not true in general: they diverge most when precision is low.
 
 The benchmark results in table \ref{tab:benchmarks} confirm these properties. In all four cases more members are labelled positive at $r_b$ than there are members of the positive class, so that recall is larger than precision and $C(r_b)$ is below the precision at the break-even point. Recall at $r_b$ agreed with equation \ref{eq:vrb} to within $0.004$ in all four cases. On the Adult data, where PIT is about 0.6, the F1-score at $r_b$ is within 0.005 of its maximum. On the Mammography data, where PIT is 0.35--0.49, it is 0.11--0.13 lower, and for logistic regression twice as many regions are labelled positive at $r_b$ as there are positives. Here the maximal F1-score ranks the two classifiers in the same order as PIT, whereas the AUC cannot tell them apart, but the two measures choose very different thresholds.
 
@@ -405,6 +397,26 @@ In between, $B(r)$ always decreases as $r$ increases. To see this, write $D(r) =
 B'(r) = \frac{D'(r)}{D(r)} \left( v(r) - B(r) \right).
 \]
 Since $D'(r) = -(P f_P(r) + N f_N(r)) \leq 0$ and, from equation \ref{eq:Bexact}, $B(r) \leq v(r) \left(1 - C(r)/2\right) < v(r)$, we have $B'(r) \leq 0$. Thus $B(r)$ decreases from $B(-\infty)$ to zero, and a threshold $r_b$ with $B(r_b)=1/2$ exists if and only if $B(-\infty) \geq 1/2$, which is equivalent to $A \geq 1/2$. In other words, the indistinguishability threshold exists whenever the algorithm does at least as well as random guessing, and it is unique wherever the densities of scores are positive. It is identified as the point in figure \ref{fig:Bplot} where $B(r)$ crosses the dotted line at $1/2$, and is plotted as the vertical dotted line in figure \ref{fig:Distribution}.
+
+\subsection*{The maxima of the F1-score and of $B_+(r)$}
+
+Write $D(r) = P v(r) + N u(r)$, as above, and
+\[
+\eta(r) = \frac{P f_P(r)}{P f_P(r) + N f_N(r)}
+\]
+for the probability that a member with score exactly $r$ is in the positive class. Since $v'(r) = -f_P(r)$ and $D'(r) = -(P f_P(r) + N f_N(r))$, we have $P v'(r) = \eta(r) D'(r)$.
+
+The F1-score can be written as $F_1(r) = 2 P v(r) / (D(r) + P)$. Its derivative is zero when $v'(r)(D(r)+P) = v(r) D'(r)$, i.e. when $\eta(r) D'(r) (D(r)+P) = P v(r) D'(r)$. Dividing by $D'(r)$ gives
+\begin{equation}
+\eta(r) = \frac{P v(r)}{D(r) + P} = \frac{F_1(r)}{2} , \label{eq:F1max}
+\end{equation}
+which is the result of Lipton et al.\ \cite{lipton2014optimal}: the F1-score is maximised at the threshold at which the probability of being positive equals half of the maximal F1-score.
+
+Similarly, $B_+(r) = P v(r)^2 / (2 D(r))$, and its derivative is zero when $2 v'(r) D(r) = v(r) D'(r)$, i.e. when $2 \eta(r) D'(r) D(r) = P v(r) D'(r)$, which gives
+\begin{equation}
+\eta(r) = \frac{P v(r)}{2 D(r)} = \frac{C(r)}{2} . \label{eq:Bpmax}
+\end{equation}
+Equations \ref{eq:F1max} and \ref{eq:Bpmax} differ only in that the F1-score in the first is replaced by the precision in the second. Since the F1-score is the harmonic mean of precision and recall, $F_1(r) = C(r)$ if and only if $C(r) = v(r)$. A threshold at which $B_+(r)$ is maximised is therefore also a stationary point of the F1-score if and only if precision equals recall there.
 
 \bibliographystyle{ieeetr}
 %\bibliographystyle{plain}
