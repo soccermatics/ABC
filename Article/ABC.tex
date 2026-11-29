@@ -140,7 +140,7 @@ In line with the method described in the introduction, we now compare the positi
 \[
 B(r) = \prob(S_P>S_R | S_R>r),
 \]
-In words this is the probability that a random member of the positive class scores higher than a random member of the set labelled positive. When $r$ is large, only a few high-scoring members are labelled positive, so $B(r)$ is close to zero: precision is high, but many positives are missed (false negatives). When $r$ is small, nearly everything is labelled positive, so $B(r)$ is large: few positives are missed, but many negatives are labelled positive (false positives) and precision is low. Between these extremes, $B(r)$ decreases as $r$ increases (see the Appendix).
+In words this is the probability that a random member of the positive class scores higher than a random member of the set labelled positive. When $r$ is large, only a few high-scoring members are labelled positive, so $B(r)$ is close to zero: precision is high, but many positives are missed (false negatives). When $r$ is small, nearly everything is labelled positive, so $B(r)$ is large: few positives are missed, but many negatives are labelled positive (false positives) and precision is low. Between these extremes, $B(r)$ decreases as $r$ increases (see Appendix A).
 
 We now define $r_b$ such that
  \begin{equation}
@@ -196,7 +196,7 @@ We can now see why $C(r_b)$ is preferable to $A$ as a measure of performance. Wh
 
 On a standard benchmark data set of mammograms, two classifiers with the same area under the curve (difference in $A$ of $-0.003$, 95\% interval $-0.044$ to $0.038$) differ by 13 percentage points in PIT (95\% interval 6 to 21 percentage points), illustrating why $C(r_b)$, rather than $A$, should be used to compare their performance.
 
-In the artificial data sets, adding easy negatives increased $A$ but left $C(r_b)$ almost unchanged. The same holds on real data, and exactly. In the two benchmark data sets below, removing the half of the test negatives with the lowest scores, i.e. the easiest cases, reduces $A$ by between 0.04 and 0.09 but leaves $C(r_b)$ unchanged, since none of these members are labelled positive. The value of $A$ thus depends on how many easy cases happen to be in the test set, while $C(r_b)$ does not. To see how the measure compares classifiers in practice, we used two standard benchmark data sets, both obtained from OpenML \cite{vanschoren2013openml}. The Adult data set \cite{becker1996adult} contains 48,842 individuals from the 1994 US census, of whom 24\% have an annual income above \$50,000 (the positive class). The Mammography data set \cite{woods1993comparative} contains 11,183 regions of digitised mammograms, of which 260 (2.3\%) contain microcalcifications. For each data set, we trained a logistic regression and a gradient boosting classifier on a randomly chosen half of the data (stratified by class) and calculated all measures exactly from the scores on the other half. Confidence intervals were obtained by resampling the test set 1000 times, with both classifiers evaluated on the same resampled test sets. The code is available in the same repository as the code for the artificial data sets. The results are shown in table \ref{tab:benchmarks}.
+In the artificial data sets, adding easy negatives increased $A$ but left $C(r_b)$ almost unchanged. The same holds on real data, and exactly. In the two benchmark data sets below, removing the half of the test negatives with the lowest scores, i.e. the easiest cases, reduces $A$ by between 0.04 and 0.09 but leaves $C(r_b)$ unchanged, since none of these members are labelled positive. The value of $A$ thus depends on how many easy cases happen to be in the test set, while $C(r_b)$ does not. To see how the measure compares classifiers in practice, we used two standard benchmark data sets, both obtained from OpenML \cite{vanschoren2013openml}. The Adult data set \cite{becker1996adult} contains 48,842 individuals from the 1994 US census, of whom 24\% have an annual income above \$50,000 (the positive class). The Mammography data set \cite{woods1993comparative} contains 11,183 regions of digitised mammograms, of which 260 (2.3\%) contain microcalcifications. For each data set, we trained a logistic regression and a gradient boosting classifier on a randomly chosen half of the data (stratified by class) and calculated all measures exactly from the scores on the other half. Confidence intervals were obtained by resampling the test set 1000 times, with both classifiers evaluated on the same resampled test sets. The code is available in the same repository as the code for the artificial data sets. The results are shown in table \ref{tab:benchmarks}. The way in which the measures are estimated from the scores, and their variability, are described in Appendix C, and results for 18 further data sets, including these two, are given in Appendix B.
 
 \begin{table}[tp]
 \centering
@@ -272,7 +272,7 @@ be the probability that a randomly chosen true positive scores higher than a ran
 \begin{equation}
 B(r) = v(r) \left( \frac{C(r)}{2} + \alpha(r) \left(1 - C(r)\right) \right) = B_+(r) + B_-(r),  \label{eq:Bexact}
 \end{equation}
-where $B_+(r) = v(r) C(r)/2$ is the contribution from true positives and $B_-(r) = v(r) \alpha(r) (1 - C(r))$ the contribution from false positives. (In the Appendix we derive the same expression by integrating over the score distributions.) Thus, like the F1-score, $B(r)$ is built from recall and precision: it is recall multiplied by a weighted average of $1/2$ and $\alpha(r)$, with weights given by the precision. Figure \ref{fig:Bplot2} shows $B(r)$, its two components and the F1-score for our nine data sets.
+where $B_+(r) = v(r) C(r)/2$ is the contribution from true positives and $B_-(r) = v(r) \alpha(r) (1 - C(r))$ the contribution from false positives. (In Appendix A we derive the same expression by integrating over the score distributions.) Thus, like the F1-score, $B(r)$ is built from recall and precision: it is recall multiplied by a weighted average of $1/2$ and $\alpha(r)$, with weights given by the precision. Figure \ref{fig:Bplot2} shows $B(r)$, its two components and the F1-score for our nine data sets.
 
 \begin{figure}[tp]
 \centering
@@ -281,7 +281,7 @@ where $B_+(r) = v(r) C(r)/2$ is the contribution from true positives and $B_-(r)
 \label{fig:Bplot2}
 \end{figure}
 
-The first of these terms is closely related to the F1-score. Figure \ref{fig:Bplot2} shows that $B_+(r)$ (yellow line) reaches its maximum close to the threshold at which the F1-score (red line) is maximised. To see why, we differentiate both with respect to $r$ (see Appendix). The two maxima satisfy the same condition, except that the F1-score appears in one where precision appears in the other \cite{lipton2014optimal}. Since the F1-score lies between precision and recall, the two maxima therefore coincide at a threshold at which precision equals recall, and lie close to each other when precision and recall are similar there. Moreover, the F1-score is flat near its maximum, so the F1-score at the threshold which maximises $B_+(r)$ is close to its maximal value even when the two thresholds differ. On the benchmark data sets (table \ref{tab:benchmarks}), it is within 0.005 of the maximal F1-score in all four cases.
+The first of these terms is closely related to the F1-score. Figure \ref{fig:Bplot2} shows that $B_+(r)$ (yellow line) reaches its maximum close to the threshold at which the F1-score (red line) is maximised. To see why, we differentiate both with respect to $r$ (see Appendix A). The two maxima satisfy the same condition, except that the F1-score appears in one where precision appears in the other \cite{lipton2014optimal}. Since the F1-score lies between precision and recall, the two maxima therefore coincide at a threshold at which precision equals recall, and lie close to each other when precision and recall are similar there. Moreover, the F1-score is flat near its maximum, so the F1-score at the threshold which maximises $B_+(r)$ is close to its maximal value even when the two thresholds differ. On the benchmark data sets (table \ref{tab:benchmarks}), it is within 0.005 of the maximal F1-score in all four cases.
 
 This allows us to put the F1-score into words. The product $v(r) C(r) = 2 B_+(r)$ is the probability that, if we pick one image that really contains a cat and one image labelled as a cat, the image containing the cat is labelled as a cat and the labelled image does contain a cat: both picks are hits. Maximising the F1-score approximately maximises this probability. In words, then, {\it the F1-score chooses, approximately, the threshold at which a randomly chosen real cat and a randomly chosen labelled image are most likely both to be hits}. This, we suggest, is part of why the F1-score works as well as it does in practice. Our interpretation differs from that of Hand, Christen and Kirielle \cite{hand2021f}, who transform the F1-score into $F^* = F_1/(2-F_1)$, the proportion of members that are either labelled positive or in the positive class which are both. Their interpretation applies to the value of the F1-score at any threshold. Ours applies to the threshold at which the F1-score is maximised, and explains why that threshold is a reasonable choice.
 
@@ -333,7 +333,7 @@ The break-even point offers a different comparison. Like PIT, it matches the set
 
 Being able to state a measure in words matters because those who decide whether to use an algorithm, such as clinicians, managers and regulators, are rarely machine learning specialists. For the Mammography data, we can tell a radiologist that, at the indistinguishability threshold, about half of the regions flagged by gradient boosting contain microcalcifications, so each correct detection comes with roughly one false alarm, and that 72\% of the regions with microcalcifications are found. These statements translate directly into the workload the tool creates and the cases it misses. The AUC of 0.92, by contrast, sounds excellent, but answers a question a radiologist never faces and hides a large difference between the two classifiers. Statements in words also help when the costs of the two types of error, which in medicine in particular should be weighed against each other \cite{neyman1933ix, scott2007performance, obuchowski2018receiver, chu1999introduction, care2018new, elkan2001foundations}, have not yet been specified. We can say, for example, that accepting that a real cat scores higher than an image labelled as a cat 60\% of the time, rather than 50\%, finds more of the cats but reduces the proportion of labelled images that are cats from 71\% to 60\% (figure \ref{fig:balance}e).
 
-Like the threshold that maximises the F1-score, the indistinguishability threshold depends only on the ranking of the scores, so the scores need not be calibrated probabilities, and it is not affected by adding members that are easy to classify. PIT also respects ROC dominance: if one classifier's ROC curve lies above another's, and either curve is concave, the first has the higher PIT (see Appendix). For ROC curves that are not concave this can fail, unlike for the maximal F1-score and PRBEP, but only where precision rises as more members are labelled positive. The measure also has limitations. Like any precision, PIT depends on the relative numbers of positive members and of negative members that are difficult to classify, so it should be compared across data sets with care; but this is also what tells users how many flagged cases will be correct in their own population. This property could potentially make the methods described here useful beyond evaluation, for example in boosting \cite{schapire2003boosting}, by repeatedly fitting new models to the members scoring above $r_b$.
+Like the threshold that maximises the F1-score, the indistinguishability threshold depends only on the ranking of the scores, so the scores need not be calibrated probabilities, and it is not affected by adding members that are easy to classify. PIT also respects ROC dominance: if one classifier's ROC curve lies above another's, and either curve is concave, the first has the higher PIT (see Appendix A). For ROC curves that are not concave this can fail, unlike for the maximal F1-score and PRBEP, but only where precision rises as more members are labelled positive. The measure also has limitations. Like any precision, PIT depends on the relative numbers of positive members and of negative members that are difficult to classify, so it should be compared across data sets with care; but this is also what tells users how many flagged cases will be correct in their own population. This property could potentially make the methods described here useful beyond evaluation, for example in boosting \cite{schapire2003boosting}, by repeatedly fitting new models to the members scoring above $r_b$.
 
 Many machine learning algorithms are developed before the trade-off between error types in an application has been specified. In such situations, PIT combines the advantages of AUC, that it can be explained in words, and of the F1-score, that it is not inflated by easy cases. We would therefore encourage researchers to report PIT, together with the recall at the same threshold, and to state both in words: {\it when the algorithm is tuned so that it can no longer distinguish the cases it flags from real cases, X\% of the flagged cases are real, and Y\% of the real cases are flagged.} Reported in this way, the performance of an algorithm can be understood, questioned and discussed by the people who will use it.
 
@@ -341,7 +341,7 @@ Many machine learning algorithms are developed before the trade-off between erro
 
 Thanks to Daniel Gedon and Andre Teixeira for feedback. 
 
-\section*{Appendix: Properties and implementation of $B(r)$}
+\section*{Appendix A: Properties and implementation of $B(r)$}
 \label{app:B}
 
 In this appendix we show how $B(r)$ can be calculated. As with $A$ the pairwise nature of the test means it is straightforward to implement a randomised version of $B(r)$. For each value of $r$ we sample, with or without replacement, $n$ members of the positive class. Then we sample $n$ members from the set labelled positive when the threshold is greater than $r$. Pairwise comparison of the scores of these two sets gives $B(r)$ . This method becomes less reliable for large values of $r$, since the size of the positive labelled class becomes small and all the comparisons will be made to a small number of positively labelled images. 
@@ -440,6 +440,90 @@ because $\mathrm{pAUC}(u) \leq u v$ for a non-decreasing ROC curve. Both are at 
 where the first inequality follows from dominance, and the second holds whenever $\mathrm{ROC}_2(x)/x$ is non-increasing, which is the case when $\mathrm{ROC}_2$ is concave. (The same conclusion follows if $\mathrm{ROC}_1$ is concave, by applying dominance at $u_2$ instead.) Since precision increases with $v/u$, PIT is at least as high for classifier 1.
 
 A concave ROC curve corresponds to precision that never rises as the threshold is lowered, as is the case when higher scores are always more likely to belong to the positive class. If neither curve is concave, the second inequality can fail, and the dominated classifier can, in exceptional cases, have the higher PIT. In contrast, the maximal F1-score, $\max_u 2 P v / (P v + N u + P)$, and PRBEP, the value of $v$ where the ROC curve crosses the line $P v + N u = P$, can only increase when the ROC curve is raised, and so always respect ROC dominance.
+
+\section*{Appendix B: Further benchmark data sets}
+\label{app:benchmarks}
+
+To check that the results in the section {\it Two benchmark data sets} are not specific to those two data sets, we repeated the analysis on 18 binary classification data sets from OpenML \cite{vanschoren2013openml}, chosen to cover a range of sizes (540 to 48{,}842 members) and of proportions of positives (2.3\% to 39\%). In each data set, the smaller class was taken as the positive class. As before, we trained a logistic regression (LR) and a gradient boosting (GB) classifier on a stratified half of the data and computed all measures from the scores on the other half, but now over five random splits. Table \ref{tab:extended} gives the averages over the five splits. The code is in the file {\tt benchmarks\_extended.py} in the repository.
+
+\begin{table}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrcccccccc}
+\toprule
+ & & & \multicolumn{2}{c}{PIT} & \multicolumn{2}{c}{max $F_1$} & \multicolumn{2}{c}{PRBEP} & \multicolumn{2}{c}{$A$} \\
+Data set & $n$ & \% pos. & LR & GB & LR & GB & LR & GB & LR & GB \\
+\midrule
+mammography & 11{,}183 & 2.3 & 0.37 & 0.52 & 0.61 & 0.69 & 0.59 & 0.67 & 0.92 & 0.93 \\
+oil\_spill & 937 & 4.4 & 0.25 & 0.24 & 0.55 & 0.54 & 0.50 & 0.51 & 0.88 & 0.89 \\
+wilt & 4{,}839 & 5.4 & 0.55 & 0.81 & 0.70 & 0.87 & 0.69 & 0.86 & 0.97 & 0.99 \\
+ozone-level & 2{,}534 & 6.3 & 0.26 & 0.30 & 0.48 & 0.50 & 0.43 & 0.47 & 0.91 & 0.91 \\
+pc1 & 1{,}109 & 6.9 & 0.17 & 0.21 & 0.33 & 0.42 & 0.28 & 0.40 & 0.83 & 0.82 \\
+climate-crashes & 540 & 8.5 & 0.23 & 0.19 & 0.46 & 0.44 & 0.38 & 0.37 & 0.85 & 0.81 \\
+pc3 & 1{,}563 & 10.2 & 0.21 & 0.22 & 0.41 & 0.43 & 0.34 & 0.37 & 0.80 & 0.81 \\
+bank-marketing & 45{,}211 & 11.7 & 0.42 & 0.49 & 0.58 & 0.63 & 0.57 & 0.60 & 0.91 & 0.94 \\
+pc4 & 1{,}458 & 12.2 & 0.43 & 0.49 & 0.61 & 0.64 & 0.59 & 0.60 & 0.90 & 0.93 \\
+kc1 & 2{,}109 & 15.5 & 0.28 & 0.27 & 0.46 & 0.47 & 0.44 & 0.44 & 0.79 & 0.78 \\
+blood-transfusion & 748 & 23.8 & 0.33 & 0.30 & 0.52 & 0.49 & 0.49 & 0.43 & 0.74 & 0.69 \\
+adult & 48{,}842 & 23.9 & 0.58 & 0.64 & 0.69 & 0.73 & 0.68 & 0.72 & 0.91 & 0.93 \\
+ilpd & 583 & 28.6 & 0.41 & 0.38 & 0.58 & 0.55 & 0.46 & 0.46 & 0.74 & 0.71 \\
+phoneme & 5{,}404 & 29.3 & 0.49 & 0.74 & 0.64 & 0.80 & 0.60 & 0.80 & 0.81 & 0.94 \\
+credit-g & 1{,}000 & 30.0 & 0.44 & 0.42 & 0.60 & 0.59 & 0.56 & 0.55 & 0.77 & 0.76 \\
+qsar-biodeg & 1{,}055 & 33.7 & 0.72 & 0.73 & 0.80 & 0.80 & 0.79 & 0.79 & 0.92 & 0.92 \\
+diabetes & 768 & 34.9 & 0.56 & 0.51 & 0.69 & 0.66 & 0.66 & 0.62 & 0.83 & 0.79 \\
+spambase & 4{,}601 & 39.4 & 0.87 & 0.93 & 0.91 & 0.94 & 0.90 & 0.94 & 0.97 & 0.99 \\
+\bottomrule
+\end{tabular}
+\caption{Performance on 18 OpenML data sets, ordered by the percentage of positives, for logistic regression (LR) and gradient boosting (GB). Each value is the average over five random splits into training and test halves.}
+\label{tab:extended}
+\end{table}
+
+The exact results of the section {\it Putting the F1-score into words} hold in every case. More members were labelled positive at $r_b$ than there were positives, by a factor of between 1.02 and 5.1, so that recall was always larger than precision, and PIT was below PRBEP in every data set. The factor was largest for classifiers with low precision (the correlation between the two over the 36 classifiers was $-0.88$), as equation \ref{eq:vrb} predicts.
+
+Over the 90 comparisons between the two classifiers (18 data sets and five splits), the maximal F1-score ranked the two classifiers in the same order as PIT in 91\% of cases, the AUC in 89\% and PRBEP in 78\%. There are also cases in which the AUC hides a large difference in PIT. In the {\it wilt} data set, the AUC of the two classifiers differs by 0.01 (0.97 and 0.99), while PIT differs by 0.26 (0.55 and 0.81). In the {\it pc1} data set, logistic regression has the higher AUC, but gradient boosting has both the higher PIT and the higher maximal F1-score.
+
+Removing the easiest half of the test negatives left PIT exactly unchanged in 161 of the 180 cases (18 data sets, five splits and two classifiers). In each of the remaining 19 cases, some of the removed negatives had been labelled positive at $r_b$, so that they were not easy in the sense used in this article. These cases all occurred for classifiers that performed poorly ({\it ilpd}, {\it blood-transfusion} and {\it credit-g}, with $A$ between 0.69 and 0.77), for which $r_b$ is low enough that the labelled set reaches into the lower-scoring half of the negatives.
+
+\section*{Appendix C: Estimating PIT from data}
+\label{app:estimation}
+
+Given the scores of a test set of $n$ members, of which $P$ are positive, all the measures in this article can be computed exactly, without random sampling. We sort the members in decreasing order of score and consider only thresholds that lie between distinct scores, so that the set labelled positive is always the $k$ highest-scoring members, where $k$ is at the end of a group of tied scores. For each member $j$, let $w_j$ be the proportion of the positive class that scores higher than member $j$, counting ties as one half and not comparing a positive member with itself. Then $B$ for the $k$ highest-scoring members is the mean of $w_j$ over those members, which is the Mann--Whitney statistic comparing the positive class with the set labelled positive \cite{mann1947test}. Since $B$ increases with $k$, the indistinguishability threshold corresponds to the smallest such $k$ for which $B \geq 1/2$, and PIT is the proportion of positives among these $k$ members. Precision, recall and the F1-score at every threshold, and hence the maximal F1-score and PRBEP, are obtained from the same sorted list, so that all the measures together take $O(n \log n)$ operations.
+
+Not comparing a positive member with itself corresponds to discarding a comparison in which the same image is picked twice, as in the procedure described in the Introduction. The randomised version of $B(r)$ described at the start of Appendix A gives the same values up to sampling error, but the exact computation avoids both the sampling error and the problem that, for large thresholds, only a few members are labelled positive.
+
+To estimate the variability of the measures, we resampled the test set with replacement 200 times, on the first of the five splits in Appendix B, and recomputed each measure. Table \ref{tab:sd} gives the resulting standard deviations. The standard deviation of PIT ranged from 0.006, for the {\it adult} data set with over 5{,}000 positives in the test set, to 0.086, for the {\it oil\_spill} data set with about 20. Its median ratio to the standard deviation of PRBEP was 0.96, to that of the maximal F1-score 1.20 and to that of $A$ 2.40. PIT is thus about as variable as PRBEP and somewhat more variable than the maximal F1-score, which is expected, since both PIT and PRBEP are precisions at a single threshold, while $A$ averages over all pairs of positive and negative members. The maximal F1-score has a further, opposite, problem: since its threshold is chosen to maximise the F1-score on the test set, it is biased upwards, while the thresholds for PIT and PRBEP are not chosen by optimisation. When two classifiers are compared on the same test set, as in table \ref{tab:benchmarks}, resampling both together, so that their difference is evaluated on the same resampled test sets, gives a confidence interval for the difference that accounts for the correlation between them.
+
+\begin{table}[tp]
+\centering
+\footnotesize
+\begin{tabular}{lrcccc}
+\toprule
+Data set & Test positives & PIT & max $F_1$ & PRBEP & $A$ \\
+\midrule
+mammography & 130 & 0.051 & 0.034 & 0.037 & 0.016 \\
+oil\_spill & 20 & 0.086 & 0.076 & 0.105 & 0.030 \\
+wilt & 130 & 0.038 & 0.025 & 0.027 & 0.007 \\
+ozone-level & 80 & 0.040 & 0.041 & 0.054 & 0.012 \\
+pc1 & 38 & 0.041 & 0.056 & 0.071 & 0.031 \\
+climate-crashes & 23 & 0.061 & 0.073 & 0.104 & 0.055 \\
+pc3 & 80 & 0.034 & 0.038 & 0.048 & 0.024 \\
+bank-marketing & 2644 & 0.009 & 0.008 & 0.009 & 0.002 \\
+pc4 & 89 & 0.054 & 0.040 & 0.047 & 0.013 \\
+kc1 & 163 & 0.025 & 0.031 & 0.038 & 0.018 \\
+blood-transfusion & 89 & 0.033 & 0.037 & 0.052 & 0.032 \\
+adult & 5843 & 0.006 & 0.005 & 0.005 & 0.002 \\
+ilpd & 84 & 0.034 & 0.033 & 0.052 & 0.029 \\
+phoneme & 793 & 0.016 & 0.011 & 0.014 & 0.006 \\
+credit-g & 150 & 0.033 & 0.028 & 0.034 & 0.024 \\
+qsar-biodeg & 178 & 0.031 & 0.021 & 0.025 & 0.012 \\
+diabetes & 134 & 0.035 & 0.027 & 0.034 & 0.022 \\
+spambase & 906 & 0.008 & 0.006 & 0.007 & 0.003 \\
+\bottomrule
+\end{tabular}
+\caption{Bootstrap standard deviations of each measure (200 resamples of the test set, first split), averaged over the two classifiers.}
+\label{tab:sd}
+\end{table}
 
 \bibliographystyle{ieeetr}
 %\bibliographystyle{plain}

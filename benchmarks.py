@@ -91,46 +91,47 @@ def models(X):
             'Gradient boosting': make_pipeline(pre, HistGradientBoostingClassifier(random_state=SEED))}
 
 
-rng = np.random.default_rng(SEED)
-rows, diffs = [], []
-for name in ['Adult', 'Mammography']:
-    X, y = load(name)
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.5, stratify=y, random_state=SEED)
-    scores = {}
-    for mname, model in models(X).items():
-        model.fit(Xtr, ytr)
-        scores[mname] = model.predict_proba(Xte)[:, 1]
-    # Paired bootstrap: both models are evaluated on the same resampled test sets.
-    boot = {mname: {'C': [], 'A': []} for mname in scores}
-    for _ in range(N_BOOT):
-        i = rng.integers(0, len(yte), len(yte))
+if __name__ == '__main__':
+    rng = np.random.default_rng(SEED)
+    rows, diffs = [], []
+    for name in ['Adult', 'Mammography']:
+        X, y = load(name)
+        Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.5, stratify=y, random_state=SEED)
+        scores = {}
+        for mname, model in models(X).items():
+            model.fit(Xtr, ytr)
+            scores[mname] = model.predict_proba(Xte)[:, 1]
+        # Paired bootstrap: both models are evaluated on the same resampled test sets.
+        boot = {mname: {'C': [], 'A': []} for mname in scores}
+        for _ in range(N_BOOT):
+            i = rng.integers(0, len(yte), len(yte))
+            for mname, s in scores.items():
+                mb = ranked_measures(s[i], yte[i])
+                boot[mname]['C'].append(mb['C']); boot[mname]['A'].append(mb['A'])
         for mname, s in scores.items():
-            mb = ranked_measures(s[i], yte[i])
-            boot[mname]['C'].append(mb['C']); boot[mname]['A'].append(mb['A'])
-    for mname, s in scores.items():
-        m = ranked_measures(s, yte)
-        lo, hi = np.percentile(boot[mname]['C'], [2.5, 97.5])
-        # Remove the easiest half of the negatives (lowest scores) and recompute.
-        neg = np.where(yte == 0)[0]
-        easiest = neg[np.argsort(s[neg])[:len(neg) // 2]]
-        keep = np.setdiff1d(np.arange(len(yte)), easiest)
-        m2 = ranked_measures(s[keep], yte[keep])
-        rows.append((name, mname, m, lo, hi, m2))
-    gb, lr = boot['Gradient boosting'], boot['Logistic regression']
-    for key in ['C', 'A']:
-        d = np.array(gb[key]) - np.array(lr[key])
-        diffs.append((name, key, d.mean(), *np.percentile(d, [2.5, 97.5])))
+            m = ranked_measures(s, yte)
+            lo, hi = np.percentile(boot[mname]['C'], [2.5, 97.5])
+            # Remove the easiest half of the negatives (lowest scores) and recompute.
+            neg = np.where(yte == 0)[0]
+            easiest = neg[np.argsort(s[neg])[:len(neg) // 2]]
+            keep = np.setdiff1d(np.arange(len(yte)), easiest)
+            m2 = ranked_measures(s[keep], yte[keep])
+            rows.append((name, mname, m, lo, hi, m2))
+        gb, lr = boot['Gradient boosting'], boot['Logistic regression']
+        for key in ['C', 'A']:
+            d = np.array(gb[key]) - np.array(lr[key])
+            diffs.append((name, key, d.mean(), *np.percentile(d, [2.5, 97.5])))
 
-print('%-12s %-20s %6s %6s | %6s %15s %6s %6s %7s | %6s %6s %6s | %6s %6s'
-      % ('Data', 'Model', 'P', 'n_lab', 'C(rb)', '95% CI', 'v(rb)', 'alpha', 'FN/FP',
-         'PRBEP', 'F1(rb)', 'maxF1', 'A', 'A_half'))
-for name, mname, m, lo, hi, m2 in rows:
-    print('%-12s %-20s %6d %6d | %6.3f  [%5.3f, %5.3f] %6.3f %6.3f %7.3f | %6.3f %6.3f %6.3f | %6.3f %6.3f'
-          % (name, mname, m['P'], m['k_b'], m['C'], lo, hi, m['v'], m['alpha'], m['FN_FP'],
-             m['PRBEP'], m['F1_rb'], m['F1max'], m['A'], m2['A']))
-    assert abs(m2['C'] - m['C']) < 1e-12, 'C(r_b) should not change when easy negatives are removed'
-    print('%35s check: v(r_b) = %.4f, 1/(C + 2 alpha (1 - C)) = %.4f' % ('', m['v'], 1 / (m['C'] + 2 * m['alpha'] * (1 - m['C']))))
+    print('%-12s %-20s %6s %6s | %6s %15s %6s %6s %7s | %6s %6s %6s | %6s %6s'
+          % ('Data', 'Model', 'P', 'n_lab', 'C(rb)', '95% CI', 'v(rb)', 'alpha', 'FN/FP',
+             'PRBEP', 'F1(rb)', 'maxF1', 'A', 'A_half'))
+    for name, mname, m, lo, hi, m2 in rows:
+        print('%-12s %-20s %6d %6d | %6.3f  [%5.3f, %5.3f] %6.3f %6.3f %7.3f | %6.3f %6.3f %6.3f | %6.3f %6.3f'
+              % (name, mname, m['P'], m['k_b'], m['C'], lo, hi, m['v'], m['alpha'], m['FN_FP'],
+                 m['PRBEP'], m['F1_rb'], m['F1max'], m['A'], m2['A']))
+        assert abs(m2['C'] - m['C']) < 1e-12, 'C(r_b) should not change when easy negatives are removed'
+        print('%35s check: v(r_b) = %.4f, 1/(C + 2 alpha (1 - C)) = %.4f' % ('', m['v'], 1 / (m['C'] + 2 * m['alpha'] * (1 - m['C']))))
 
-print('\nPaired bootstrap, gradient boosting minus logistic regression:')
-for name, key, mean, lo, hi in diffs:
-    print('  %-12s %-6s difference %+.3f  95%% CI [%+.3f, %+.3f]' % (name, 'C(r_b)' if key == 'C' else 'A', mean, lo, hi))
+    print('\nPaired bootstrap, gradient boosting minus logistic regression:')
+    for name, key, mean, lo, hi in diffs:
+        print('  %-12s %-6s difference %+.3f  95%% CI [%+.3f, %+.3f]' % (name, 'C(r_b)' if key == 'C' else 'A', mean, lo, hi))

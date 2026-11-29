@@ -14,6 +14,8 @@ Performance metrics are more useful if they can be explained in words. The area 
 
 `benchmarks.py` produces the results in the section *Two benchmark data sets* (table 1): logistic regression and gradient boosting on the Adult and Mammography data sets, downloaded from OpenML on first run. It also requires `pandas`.
 
+`benchmarks_extended.py` produces Appendices B and C: the same analysis on 18 OpenML data sets over five random splits, the agreement between measures in ranking the two classifiers, bootstrap standard deviations of each measure, and the effect of removing the easiest negatives. It saves its results to `results/`.
+
 ## Article
 
 The LaTeX source, bibliography and figures are in `Article/`, along with the compiled article, [`Article/ABC.pdf`](Article/ABC.pdf). `Article.zip` contains the source files.
