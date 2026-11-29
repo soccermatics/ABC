@@ -50,7 +50,9 @@ Performance metrics are more useful if they can be explained in words. The area 
 
 \section*{Introduction}
 
-Imagine you have created an algorithm (a machine learning model) that assigns a score, predicting whether an entity belongs to one of two classes (positive and negative). For example, the input might be a picture and the output whether or not the picture contains a cat. We use this example throughout to develop the theory, and turn to a medical example, the detection of microcalcifications in mammograms, when we test the method on real data. The scores are larger if your algorithm evaluates the object as more likely to belong to the positive class (i.e if it labels the image as more likely to contain a cat). Such a scoring system explicitly underlies, for example, logistic regression, the output of a neural network and discriminant analysis \cite{smlbook}. Other, non-parametric machine learning methods, such as $k$-nearest neighbours \cite{fix1989discriminatory}, don't have an explicit score, but often have a parameter (e.g. $k$) which can be tuned in a way that mimics a threshold. 
+
+Imagine you have created a machine learning model that assigns a score, predicting whether an entity belongs to one of two classes (positive and negative). For example, the input might be a picture and the output whether or not the picture contains a cat. The scores are larger if your model evaluates the object as more likely to belong to the positive class (i.e if it labels the image as more likely to contain a cat). Such a scoring system explicitly underlies, for example, logistic regression, the output of a neural network and discriminant analysis \cite{smlbook}. Other, non-parametric machine learning methods, such as $k$-nearest neighbours \cite{fix1989discriminatory}, don't have an explicit score, but often have a parameter (e.g. $k$) which can be tuned in a way that mimics a threshold. 
+ 
 
 \begin{figure}[p]
 \centering
@@ -267,7 +269,7 @@ F_1(r) =  \frac{2 C(r) v(r)}{C(r) + v(r)} .  \label{eq:F1}
 \end{equation}
 It is high only when both precision and recall are high. This is why the F1-score is widely used, particularly in information retrieval and natural language processing \cite{chinchor1993muc, manning2008introduction, sasaki2007truth}, and why the threshold which maximises it is a common choice \cite{lipton2014optimal}. But, as we noted in the Introduction, it has no simple interpretation in words \cite{hand2018note}.
 
-\paragraph{$B(r)$ also combines precision and recall.} To see this, we need one further quantity. Let
+We can see that $B(r)$ also combines precision and recall by looking more closely at its components. Let
 \begin{equation}
 \alpha(r) = \prob(S_P > S_N \mid S_P > r, S_N > r)  \label{eq:alpha}
 \end{equation}
@@ -284,7 +286,7 @@ where $B_+(r) = v(r) C(r)/2$ is the contribution from true positives and $B_-(r)
 \label{fig:Bplot2}
 \end{figure}
 
-\paragraph{Maximising the F1-score approximately maximises $B_+(r)$.} Figure \ref{fig:Bplot2} shows that $B_+(r)$ (yellow line) reaches its maximum close to the threshold at which the F1-score (red line) is maximised. To see why, we write $F_1(r) = 2 P v(r) / (P v(r) + N u(r) + P)$ and $B_+(r) = P v(r)^2 / (2(P v(r) + N u(r)))$, and differentiate each with respect to $r$, using $v'(r) = -f_P(r)$ and $u'(r) = -f_N(r)$. The F1-score is maximised where
+The first of these terms is closely related to the F1-score. Figure \ref{fig:Bplot2} shows that $B_+(r)$ (yellow line) reaches its maximum close to the threshold at which the F1-score (red line) is maximised. To see why, we write $F_1(r) = 2 P v(r) / (P v(r) + N u(r) + P)$ and $B_+(r) = P v(r)^2 / (2(P v(r) + N u(r)))$, and differentiate each with respect to $r$, using $v'(r) = -f_P(r)$ and $u'(r) = -f_N(r)$. The F1-score is maximised where
 \begin{equation}
 \eta(r) = \frac{F_1(r)}{2}, \mbox{ where } \eta(r) = \frac{P f_P(r)}{P f_P(r) + N f_N(r)}  \label{eq:F1max}
 \end{equation}
@@ -296,9 +298,9 @@ The two conditions are the same, except that precision replaces the F1-score. Si
 
 This gives the threshold chosen by the F1-score an approximate interpretation in words. The product $v(r) C(r) = 2 B_+(r)$ is the probability that, if we pick one image that really contains a cat and one image labelled as a cat, the image containing the cat is labelled as a cat and the labelled image does contain a cat: both picks are hits. Maximising the F1-score approximately maximises this probability. This, we suggest, is part of why the F1-score works as well as it does in practice.
 
-\paragraph{What the F1-score leaves out.} The indistinguishability threshold is chosen in a different way. It is not the maximum of anything, since $B(r)$ decreases as $r$ increases, but the threshold at which the whole of $B(r)$ equals one half. The second term, $B_-(r) = v(r) \alpha(r) (1 - C(r))$, accounts for how the algorithm ranks its false positives relative to the positive class, and has no counterpart in the F1-score. In this limited sense the F1-score is a surrogate for PIT. It looks for a threshold using only precision and recall, which make up the first part of $B(r)$, and summarises performance as a mean of the two, rather than answering a question that can be stated in words. Including $B_-(r)$ changes the question from \lq at which threshold are both picks most likely to be hits?\rq\ to \lq at which threshold can the algorithm no longer distinguish labelled positives from real ones?\rq. The consequences of this change can be derived exactly.
+The indistinguishability threshold, however, is chosen in a different way. It is not the maximum of anything, since $B(r)$ decreases as $r$ increases, but the threshold at which the whole of $B(r)$ equals one half. The second term, $B_-(r) = v(r) \alpha(r) (1 - C(r))$, accounts for how the algorithm ranks its false positives relative to the positive class, and has no counterpart in the F1-score. In this limited sense the F1-score is a surrogate for PIT. It looks for a threshold using only precision and recall, which make up the first part of $B(r)$, and summarises performance as a mean of the two, rather than answering a question that can be stated in words. Including $B_-(r)$ changes the question from \lq at which threshold are both picks most likely to be hits?\rq\ to \lq at which threshold can the algorithm no longer distinguish labelled positives from real ones?\rq. The consequences of this change for precision, recall and the F1-score can be derived exactly.
 
-\paragraph{Precision, recall and F1 at the indistinguishability threshold.} Setting $B(r_b)=1/2$ in equation \ref{eq:Bexact} and solving for the recall gives
+Setting $B(r_b)=1/2$ in equation \ref{eq:Bexact} and solving for the recall gives
 \begin{equation}
 v(r_b) = \frac{1}{C + 2\alpha(1-C)} ,  \label{eq:vrb}
 \end{equation}
@@ -307,7 +309,7 @@ where $C=C(r_b)$ and $\alpha=\alpha(r_b)$. So, at the indistinguishability thres
 F_1(r_b) = \frac{2C}{1 + C^2 + 2\alpha C (1-C)} .  \label{eq:F1atrb}
 \end{equation}
 
-\paragraph{Where the F1-score and PIT diverge.} Equation \ref{eq:vrb} also shows how far below the break-even point the indistinguishability threshold lies. The ratio of recall to precision at $r_b$ is $1/(C(C + 2\alpha(1-C)))$, which grows as precision falls. The threshold which maximises the F1-score, in contrast, tends to lie nearer the break-even point, where the conditions \ref{eq:F1max} and \ref{eq:Bpmax} coincide. In the examples in figure \ref{fig:Bplot2} the two thresholds are close, but this is not true in general: they diverge most when precision is low.
+Equation \ref{eq:vrb} also shows how far below the break-even point the indistinguishability threshold lies, and hence where the F1-score and PIT diverge. The ratio of recall to precision at $r_b$ is $1/(C(C + 2\alpha(1-C)))$, which grows as precision falls. The threshold which maximises the F1-score, in contrast, tends to lie nearer the break-even point, where the conditions \ref{eq:F1max} and \ref{eq:Bpmax} coincide. In the examples in figure \ref{fig:Bplot2} the two thresholds are close, but this is not true in general: they diverge most when precision is low.
 
 The benchmark results in table \ref{tab:benchmarks} confirm these properties. In all four cases more members are labelled positive at $r_b$ than there are members of the positive class, so that recall is larger than precision and $C(r_b)$ is below the precision at the break-even point. Recall at $r_b$ agreed with equation \ref{eq:vrb} to within $0.004$ in all four cases. On the Adult data, where PIT is about 0.6, the F1-score at $r_b$ is within 0.005 of its maximum. On the Mammography data, where PIT is 0.35--0.49, it is 0.11--0.13 lower, and for logistic regression twice as many regions are labelled positive at $r_b$ as there are positives. Here the maximal F1-score ranks the two classifiers in the same order as PIT, whereas the AUC cannot tell them apart, but the two measures choose very different thresholds.
 
