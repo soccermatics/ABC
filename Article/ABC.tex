@@ -338,7 +338,7 @@ The break-even point offers a different comparison. Like PIT, it matches the set
 
 Being able to state a measure in words matters because those who decide whether to use an algorithm, such as clinicians, managers and regulators, are rarely machine learning specialists. For the Mammography data, we can tell a radiologist that, at the indistinguishability threshold, about half of the regions flagged by gradient boosting contain microcalcifications, so each correct detection comes with roughly one false alarm, and that 72\% of the regions with microcalcifications are found. These statements translate directly into the workload the tool creates and the cases it misses. The AUC of 0.92, by contrast, sounds excellent, but answers a question a radiologist never faces and hides a large difference between the two classifiers. Statements in words also help when the costs of the two types of error, which in medicine in particular should be weighed against each other \cite{neyman1933ix, scott2007performance, obuchowski2018receiver, chu1999introduction, care2018new, elkan2001foundations}, have not yet been specified. We can say, for example, that accepting that a real tumour scores higher than an image labelled as a tumour 60\% of the time, rather than 50\%, finds more of the tumours but reduces the proportion of labelled images that are tumours from 71\% to 60\% (figure \ref{fig:balance}e).
 
-Like the threshold that maximises the F1-score, the indistinguishability threshold depends only on the ranking of the scores, so the scores need not be calibrated probabilities, and it is not affected by adding members that are easy to classify. The measure also has limitations. Like any precision, PIT depends on the relative numbers of positive members and of negative members that are difficult to classify, so it should be compared across data sets with care; but this is also what tells users how many flagged cases will be correct in their own population. This property could potentially make the methods described here useful beyond evaluation, for example in boosting \cite{schapire2003boosting}, by repeatedly fitting new models to the members scoring above $r_b$.
+Like the threshold that maximises the F1-score, the indistinguishability threshold depends only on the ranking of the scores, so the scores need not be calibrated probabilities, and it is not affected by adding members that are easy to classify. PIT also respects ROC dominance: if one classifier's ROC curve lies above another's, and either curve is concave, the first has the higher PIT (see Appendix). For ROC curves that are not concave this can fail, unlike for the maximal F1-score and PRBEP, but only where precision rises as more members are labelled positive. The measure also has limitations. Like any precision, PIT depends on the relative numbers of positive members and of negative members that are difficult to classify, so it should be compared across data sets with care; but this is also what tells users how many flagged cases will be correct in their own population. This property could potentially make the methods described here useful beyond evaluation, for example in boosting \cite{schapire2003boosting}, by repeatedly fitting new models to the members scoring above $r_b$.
 
 Many machine learning algorithms are developed before the trade-off between error types in an application has been specified. In such situations, PIT combines the advantages of AUC, that it can be explained in words, and of the F1-score, that it is not inflated by easy cases. We would therefore encourage researchers to report PIT, together with the recall at the same threshold, and to state both in words: {\it when the algorithm is tuned so that it can no longer distinguish the cases it flags from real cases, X\% of the flagged cases are real, and Y\% of the real cases are flagged.} Reported in this way, the performance of an algorithm can be understood, questioned and discussed by the people who will use it.
 
@@ -421,6 +421,30 @@ Similarly, $B_+(r) = P v(r)^2 / (2 D(r))$, and its derivative is zero when $2 v'
 \eta(r) = \frac{P v(r)}{2 D(r)} = \frac{C(r)}{2} . \label{eq:Bpmax}
 \end{equation}
 Equations \ref{eq:F1max} and \ref{eq:Bpmax} differ only in that the F1-score in the first is replaced by the precision in the second. Since the F1-score is the harmonic mean of precision and recall, $F_1(r) = C(r)$ if and only if $C(r) = v(r)$. A threshold at which $B_+(r)$ is maximised is therefore also a stationary point of the F1-score if and only if precision equals recall there.
+
+\subsection*{PIT and ROC dominance}
+
+Using the change of variable $x = u(t)$ from the section {\it Area under the curve}, the integral in equation \ref{eqn:Bdef} is a partial area under the ROC curve,
+\[
+\int_{t=r}^\infty f_N(t) v(t) dt = \int_{x=0}^{u} \mathrm{ROC}(x) dx = \mathrm{pAUC}(u),
+\]
+where $u = u(r)$. Writing $v = \mathrm{ROC}(u)$, $B$ can thus be written as a function of the false positive rate,
+\[
+B(u) = \frac{P v^2/2 + N\, \mathrm{pAUC}(u)}{P v + N u},
+\]
+which increases with $u$, since $B(r)$ decreases with $r$. Similarly, $C = P v / (P v + N u)$ depends only on the ratio $v/u$, and increases with it.
+
+Now suppose that the ROC curve of classifier 1 dominates that of classifier 2, i.e. $\mathrm{ROC}_1(x) \geq \mathrm{ROC}_2(x)$ for all $x$. At a fixed $u$, $B$ increases with $\mathrm{pAUC}(u)$, and also with $v$, since
+\[
+\frac{\partial B}{\partial v} = \frac{P\left(P v^2/2 + N u v - N\, \mathrm{pAUC}(u)\right)}{(P v + N u)^2} > 0 ,
+\]
+because $\mathrm{pAUC}(u) \leq u v$ for a non-decreasing ROC curve. Both are at least as large for classifier 1, so $B_1(u) \geq B_2(u)$ for all $u$. Since $B$ increases with $u$, classifier 1 reaches $B = 1/2$ first: $u_1 \leq u_2$, where $u_1$ and $u_2$ are the false positive rates at the two indistinguishability thresholds. Then
+\[
+\frac{\mathrm{ROC}_1(u_1)}{u_1} \geq \frac{\mathrm{ROC}_2(u_1)}{u_1} \geq \frac{\mathrm{ROC}_2(u_2)}{u_2},
+\]
+where the first inequality follows from dominance, and the second holds whenever $\mathrm{ROC}_2(x)/x$ is non-increasing, which is the case when $\mathrm{ROC}_2$ is concave. (The same conclusion follows if $\mathrm{ROC}_1$ is concave, by applying dominance at $u_2$ instead.) Since precision increases with $v/u$, PIT is at least as high for classifier 1.
+
+A concave ROC curve corresponds to precision that never rises as the threshold is lowered, as is the case when higher scores are always more likely to belong to the positive class. If neither curve is concave, the second inequality can fail, and the dominated classifier can, in exceptional cases, have the higher PIT. In contrast, the maximal F1-score, $\max_u 2 P v / (P v + N u + P)$, and PRBEP, the value of $v$ where the ROC curve crosses the line $P v + N u = P$, can only increase when the ROC curve is raised, and so always respect ROC dominance.
 
 \bibliographystyle{ieeetr}
 %\bibliographystyle{plain}
