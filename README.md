@@ -10,7 +10,7 @@ Performance metrics are more useful if they can be explained in words. The area 
 
 `simple_example.py` is the example from figure 1.
 
-`ABC.py` creates the rest of the figures in the article and saves them to `Article/Figures/`. It also prints the values of $C(r_b)$ quoted in the text. Set `include_other_curves=True` to produce `Bplot2.pdf` (figure 5) instead of `Bplot.pdf`. The ROC curves it saves as `AUC.pdf` are no longer used in the article. It requires `numpy`, `scikit-learn` and `matplotlib`.
+`ABC.py` creates the rest of the figures in the article and saves them to `Article/Figures/`. It also prints the values of $C(r_b)$ quoted in the text. Set `include_other_curves=True` to produce `Bplot2.pdf` (figure 4) instead of `Bplot.pdf`. The plots it saves as `Bplot.pdf` and `AUC.pdf` are no longer used in the article. It requires `numpy`, `scikit-learn` and `matplotlib`.
 
 `benchmarks.py` produces the results in the section *Two benchmark data sets* (table 1): logistic regression and gradient boosting on the Adult and Mammography data sets, downloaded from OpenML on first run. It also requires `pandas`.
 

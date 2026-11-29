@@ -12,18 +12,18 @@ E.~Fix and J.~L. Hodges, ``Discriminatory analysis. nonparametric
   1989.
 
 \bibitem{obuchowski2018receiver}
-N.~A. Obuchowski and J.~A. Bullen, ``Receiver operating characteristic (roc)
+N.~A. Obuchowski and J.~A. Bullen, ``Receiver operating characteristic ({ROC})
   curves: review of methods with applications in diagnostic medicine,'' {\em
   Physics in Medicine \& Biology}, vol.~63, no.~7, p.~07TR01, 2018.
 
 \bibitem{vanderlooy2008critical}
 S.~Vanderlooy and E.~H{\"u}llermeier, ``A critical analysis of variants of the
-  auc,'' {\em Machine Learning}, vol.~72, pp.~247--262, 2008.
+  {AUC},'' {\em Machine Learning}, vol.~72, pp.~247--262, 2008.
 
 \bibitem{majnik2013roc}
-M.~Majnik and Z.~Bosni{\'c}, ``Roc analysis of classifiers in machine learning:
-  A survey,'' {\em Intelligent data analysis}, vol.~17, no.~3, pp.~531--558,
-  2013.
+M.~Majnik and Z.~Bosni{\'c}, ``{ROC} analysis of classifiers in machine
+  learning: A survey,'' {\em Intelligent Data Analysis}, vol.~17, no.~3,
+  pp.~531--558, 2013.
 
 \bibitem{bamber1975area}
 D.~Bamber, ``The area above the ordinal dominance graph and the area below the
@@ -75,8 +75,8 @@ P.~Flach and M.~Kull, ``Precision-recall-gain curves: {PR} analysis done
   pp.~838--846, 2015.
 
 \bibitem{sasaki2007truth}
-Y.~Sasaki {\em et~al.}, ``The truth of the f-measure,'' {\em Teach tutor
-  mater}, vol.~1, no.~5, pp.~1--5, 2007.
+Y.~Sasaki, ``The truth of the {F}-measure.'' Teaching, tutorial materials,
+  School of Computer Science, University of Manchester, 2007.
 
 \bibitem{hand2018note}
 D.~Hand and P.~Christen, ``A note on using the {F}-measure for evaluating
@@ -164,32 +164,32 @@ D.~G. Altman and J.~M. Bland, ``Diagnostic tests 1: Sensitivity and
   specificity,'' {\em BMJ}, vol.~308, no.~6943, p.~1552, 1994.
 
 \bibitem{fawcett2006introduction}
-T.~Fawcett, ``An introduction to roc analysis,'' {\em Pattern recognition
-  letters}, vol.~27, no.~8, pp.~861--874, 2006.
+T.~Fawcett, ``An introduction to {ROC} analysis,'' {\em Pattern Recognition
+  Letters}, vol.~27, no.~8, pp.~861--874, 2006.
 
 \bibitem{neyman1933ix}
-J.~Neyman and E.~S. Pearson, ``Ix. on the problem of the most efficient tests
-  of statistical hypotheses,'' {\em Philosophical Transactions of the Royal
+J.~Neyman and E.~S. Pearson, ``On the problem of the most efficient tests of
+  statistical hypotheses,'' {\em Philosophical Transactions of the Royal
   Society of London. Series A, Containing Papers of a Mathematical or Physical
   Character}, vol.~231, no.~694-706, pp.~289--337, 1933.
 
 \bibitem{scott2005neyman}
-C.~Scott and R.~Nowak, ``A neyman-pearson approach to statistical learning,''
-  {\em IEEE Transactions on Information Theory}, vol.~51, no.~11,
+C.~Scott and R.~Nowak, ``A {Neyman}--{Pearson} approach to statistical
+  learning,'' {\em IEEE Transactions on Information Theory}, vol.~51, no.~11,
   pp.~3806--3819, 2005.
 
 \bibitem{tong2018neyman}
-X.~Tong, Y.~Feng, and J.~J. Li, ``Neyman-pearson classification algorithms and
-  {NP} receiver operating characteristics,'' {\em Science Advances}, vol.~4,
-  no.~2, p.~eaao1659, 2018.
+X.~Tong, Y.~Feng, and J.~J. Li, ``{Neyman}--{Pearson} classification algorithms
+  and {NP} receiver operating characteristics,'' {\em Science Advances},
+  vol.~4, no.~2, p.~eaao1659, 2018.
 
 \bibitem{chinchor1993muc}
-N.~Chinchor and B.~M. Sundheim, ``Muc-5 evaluation metrics,'' in {\em Fifth
+N.~Chinchor and B.~M. Sundheim, ``{MUC-5} evaluation metrics,'' in {\em Fifth
   Message Understanding Conference (MUC-5): Proceedings of a Conference Held in
   Baltimore, Maryland, August 25-27, 1993}, 1993.
 
 \bibitem{scott2007performance}
-C.~Scott, ``Performance measures for neyman--pearson classification,'' {\em
+C.~Scott, ``Performance measures for {Neyman}--{Pearson} classification,'' {\em
   IEEE Transactions on Information Theory}, vol.~53, no.~8, pp.~2852--2863,
   2007.
 
