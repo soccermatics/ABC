@@ -446,6 +446,8 @@ A concave ROC curve corresponds to precision that never rises as the threshold i
 \section*{Appendix B: Further benchmark data sets}
 \label{app:benchmarks}
 
+{\it The analyses in this appendix were produced by Claude Opus 5.5 (Anthropic), a large language model, used with high reasoning effort, once all other aspects of the measure had been defined.}
+
 To check that the results in the section {\it Two benchmark data sets} are not specific to those two data sets, we repeated the analysis on 18 binary classification data sets from OpenML \cite{vanschoren2013openml}, chosen to cover a range of sizes (540 to 48{,}842 members) and of proportions of positives (2.3\% to 39\%). In each data set, the smaller class was taken as the positive class. As before, we trained a logistic regression (LR) and a gradient boosting (GB) classifier on a stratified half of the data and computed all measures from the scores on the other half, but now over five random splits. Table \ref{tab:extended} gives the averages over the five splits. The code is in the file {\tt benchmarks\_extended.py} in the repository.
 
 \begin{table}[tp]
@@ -489,6 +491,8 @@ Removing the easiest half of the test negatives left PIT exactly unchanged in 16
 
 \section*{Appendix C: Estimating PIT from data}
 \label{app:estimation}
+
+{\it The analyses in this appendix were produced by Claude Opus 5.5 (Anthropic), a large language model, used with high reasoning effort, once all other aspects of the measure had been defined.}
 
 Given the scores of a test set of $n$ members, of which $P$ are positive, all the measures in this article can be computed exactly, without random sampling. We sort the members in decreasing order of score and consider only thresholds that lie between distinct scores, so that the set labelled positive is always the $k$ highest-scoring members, where $k$ is at the end of a group of tied scores. For each member $j$, let $w_j$ be the proportion of the positive class that scores higher than member $j$, counting ties as one half and not comparing a positive member with itself. Then $B$ for the $k$ highest-scoring members is the mean of $w_j$ over those members, which is the Mann--Whitney statistic comparing the positive class with the set labelled positive \cite{mann1947test}. Since $B$ increases with $k$, the indistinguishability threshold corresponds to the smallest such $k$ for which $B \geq 1/2$, and PIT is the proportion of positives among these $k$ members. Precision, recall and the F1-score at every threshold, and hence the maximal F1-score and PRBEP, are obtained from the same sorted list, so that all the measures together take $O(n \log n)$ operations.
 
